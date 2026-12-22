@@ -1,28 +1,92 @@
 name: Morning Reef
 on:
   schedule:
-    - cron: '0 20 * * *' # 05:00 JST
+    - cron: '0 20 * * *' # 05:00 JST the following day
   workflow_dispatch:
 permissions:
-  contents: write
+  contents: read
 concurrency:
   group: morning-reef
   cancel-in-progress: false
+
 jobs:
-  grow:
+  build:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 18
+    outputs:
+      base: ${{ steps.grow.outputs.base }}
     steps:
       - uses: actions/checkout@v6
-      - name: Grow aquarium once per JST date
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Prepare the next aquarium snapshot once per JST day
+        id: grow
+        run: |
+          echo "base=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          mkdir snapshot
+          python -m unittest reef.test_tank
+          python reef/tank.py > snapshot/event.txt
+          cp README.md reef/state.json snapshot/
+      - name: Install the rendering tools
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          python -m pip install --only-binary=:all: numpy==2.3.5 Pillow==12.2.0
+      - name: Render the Three.js scene and encode the README loop
+        run: |
+          python reef/tiles.py
+          CHROME="$(command -v google-chrome)" node reef/build.cjs
+          python reef/encode.py
+          cmp snapshot/state.json dist/state.json
+      - uses: actions/upload-artifact@v6
+        with:
+          name: snapshot
+          path: snapshot/
+          retention-days: 1
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: dist/
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.site.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+      - name: Check for concurrent edits
+        run: test "$(git rev-parse HEAD)" = "${{ needs.build.outputs.base }}"
+      - uses: actions/download-artifact@v7
+        with:
+          name: snapshot
+          path: snapshot
+      - name: Publish the 3D tank and the GIF first
+        id: site
+        uses: actions/deploy-pages@v4
+      - name: Commit the matching diary and growth data
         env:
           TZ: Asia/Tokyo
         run: |
-          python3 reef/tank.py > "$RUNNER_TEMP/event"
-          git add README.md reef/state.json reef/tank.svg
+          cp snapshot/state.json reef/state.json
+          cp snapshot/README.md README.md
+          git add README.md reef/state.json
           if git diff --cached --quiet; then exit 0; fi
           git config user.name mantoku333
           git config user.email 199483567+mantoku333@users.noreply.github.com
-          git commit -F "$RUNNER_TEMP/event"
+          git commit -F snapshot/event.txt
           git push origin HEAD:main
