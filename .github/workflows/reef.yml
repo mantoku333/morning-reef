@@ -1,0 +1,28 @@
+name: Morning Reef
+on:
+  schedule:
+    - cron: '0 20 * * *' # 05:00 JST
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: morning-reef
+  cancel-in-progress: false
+jobs:
+  grow:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+      - name: Grow aquarium once per JST date
+        env:
+          TZ: Asia/Tokyo
+        run: |
+          python3 reef/tank.py > "$RUNNER_TEMP/event"
+          git add README.md reef/state.json reef/tank.svg
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name mantoku333
+          git config user.email 199483567+mantoku333@users.noreply.github.com
+          git commit -F "$RUNNER_TEMP/event"
+          git push origin HEAD:main
