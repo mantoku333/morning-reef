@@ -281,8 +281,22 @@ let oldSeed=seed;
 for(let i=5;i<state.plants;i++){
  if(i<state.plants-32)continue;
  seed=(i+72)*1837;
- let side=i%2?1:-1, x=side*(1.19+((i*11)%29)*.108),z=1.56+(i%5)*.47;
- for(let j=0;j<6;j++)kelp(x+rand(-.15,.15),-2.8,z+rand(-.14,.14),1.06+.45*sat((state.plants-i)/4));
+ // Start at the open edges of the sand channel, then spread along the reef.
+ let side=i%2?1:-1,bank=Math.floor((i-5)/2)%16;
+ let x=side*(1.33+((bank*7)%8)*.136),z=1.70+(((bank*5+4)%9)-4)*.48;
+ let ground=sandHeight(x,z);
+ spot(x+.12,z,.42,.24,.51);
+ for(let j=0;j<9;j++){
+   const a=j*2.40, spread=(.14+.047*j), height=(1.08-j*.067)*rand(.89,1.15)+.23*sat((state.plants-i-1)/4);
+   const tip=rgb(pick([0xc5fc69,0x8affbd,0xbdfc81]));
+   grid(7,11,(u,v)=>{
+     const f=u*2-1,w=(.072+j*.002)*pow(sin(PI*v),.72);
+     const along=spread*(.24*v+.76*v*v),cross=f*w;
+     point(x+along*cos(a)-cross*sin(a),ground-.042+v*height+.11*sin(v*PI)-.025*abs(f),
+           z+along*sin(a)+cross*cos(a)+.022*abs(f),
+           mul(mix(rgb(0x04695d),tip,v*v),1-.19*abs(f)),1,.11*v*v,.34*v*v);
+   },false)
+ }
 }
 flush();seed=oldSeed;
 let packs=[];
