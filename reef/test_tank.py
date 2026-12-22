@@ -26,7 +26,7 @@ class ReefTests(unittest.TestCase):
             self.assertEqual(s["day"], i + 1)
             self.assertTrue(5 <= len(s["fish"]) <= 12)
             self.assertEqual(s["history"][0][0], date)
-            self.assertIn(f"{SITE}reef.gif?day={date}&v={s['day']}&edition=2)]({SITE})", readme(s))
+            self.assertIn(f"{SITE}reef.gif?day={date}&v={s['day']}&edition=3)]({SITE})", readme(s))
             before = json.dumps(s)
             self.assertEqual(json.dumps(grow(s, date)), before)
             self.assertEqual(len(s["looks"]), len(s["fish"]))

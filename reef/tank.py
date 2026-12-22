@@ -98,7 +98,7 @@ def readme(s):
     log = "\n".join(f"- {date}　{event}" for date, event in s["history"])
     return f"""# Morning Reef　🐠
 
-[![朝のサンゴ礁を泳ぐ魚たち。クリックで3D水槽を開く]({SITE}reef.gif?day={s['date']}&v={s['day']}&edition=2)]({SITE})
+[![朝のサンゴ礁を泳ぐ魚たち。クリックで3D水槽を開く]({SITE}reef.gif?day={s['date']}&v={s['day']}&edition=3)]({SITE})
 
 **[3D水槽を開く ↗]({SITE})**　ドラッグで視点を変え、好きな場所をクリックして餌をまいてみてください。
 
