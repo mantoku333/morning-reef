@@ -1,6 +1,6 @@
 # Morning Reef　🐠
 
-[![朝のサンゴ礁を泳ぐ魚たち。クリックで3D水槽を開く](https://mantoku333.github.io/morning-reef/reef.gif?day=2026-12-22&v=9&edition=2)](https://mantoku333.github.io/morning-reef/)
+[![朝のサンゴ礁を泳ぐ魚たち。クリックで3D水槽を開く](https://mantoku333.github.io/morning-reef/reef.gif?day=2026-12-22&v=9&edition=3)](https://mantoku333.github.io/morning-reef/)
 
 **[3D水槽を開く ↗](https://mantoku333.github.io/morning-reef/)**　ドラッグで視点を変え、好きな場所をクリックして餌をまいてみてください。
 
