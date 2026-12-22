@@ -8,10 +8,13 @@ ROOT = Path("reef")
 SPECIES = ["クマノミ", "ブルータン", "キイロハギ", "ハナダイ", "ミントグッピー", "シロガネウオ", "チョウチンアンコウ"]
 
 
-def grow(old, date):
-    if old and old["date"] >= date:
+def grow(old, date, *, fast_forward=False):
+    # Use the real JST date for the daily lock and a separate clock for events.
+    if old and (old["date"] > date or (old["date"] == date and not fast_forward)):
         return old
-    rng = random.Random(date)
+    extra = (old or {}).get("extra_days", 0) + int(fast_forward)
+    event_date = datetime.fromisoformat(date) + timedelta(days=extra)
+    rng = random.Random(event_date.date().isoformat())
     if not old:
         s = dict(day=0, fish=[0, 1, 2, 0, 1], plants=5, seen=[], history=[])
         event = "朝のサンゴ礁に5匹の魚がやってきた"
@@ -39,6 +42,9 @@ def grow(old, date):
             fish.append(baby)
         if len(fish) > 12:
             event += "。最古参の" + SPECIES[fish.pop(0)] + "は沖へ"
+    if fast_forward:
+        s["extra_days"] = extra
+        event = "【早送り】" + event
     s["seen"] = sorted(set(s["seen"] + s["fish"]))
     s["day"] += 1
     s["date"] = date
@@ -61,7 +67,7 @@ def readme(s):
     log = "\n".join(f"- {date}　{event}" for date, event in s["history"])
     return f"""# Morning Reef　🐠
 
-[![朝のサンゴ礁を泳ぐ魚たち。クリックで3D水槽を開く]({SITE}reef.gif?day={s['date']})]({SITE})
+[![朝のサンゴ礁を泳ぐ魚たち。クリックで3D水槽を開く]({SITE}reef.gif?day={s['date']}&v={s['day']})]({SITE})
 
 **[3D水槽を開く ↗]({SITE})**　ドラッグで視点を変え、好きな場所をクリックして餌をまいてみてください。
 
