@@ -1,7 +1,7 @@
 import json
 import unittest
 from datetime import datetime, timedelta
-from reef.tank import JST, SITE, aquarium_date, grow, readme
+from reef.tank import JST, SITE, SPECIES, CATALOG, aquarium_date, grow, readme
 
 
 class ReefTests(unittest.TestCase):
@@ -26,8 +26,28 @@ class ReefTests(unittest.TestCase):
             self.assertEqual(s["day"], i + 1)
             self.assertTrue(5 <= len(s["fish"]) <= 12)
             self.assertEqual(s["history"][0][0], date)
-            self.assertIn(f"{SITE}reef.gif?day={date}&v={s['day']})]({SITE})", readme(s))
+            self.assertIn(f"{SITE}reef.gif?day={date}&v={s['day']}&edition=2)]({SITE})", readme(s))
             before = json.dumps(s)
             self.assertEqual(json.dumps(grow(s, date)), before)
-        self.assertEqual(len(s["seen"]), 7)
+            self.assertEqual(len(s["looks"]), len(s["fish"]))
+            self.assertEqual(len(set(zip(s["fish"], s["looks"]))), len(s["fish"]))
+            self.assertTrue(all(0 <= n < 24 for n in s["looks"]))
+        self.assertEqual(len(s["seen"]), len(SPECIES))
         self.assertGreater(s["plants"], 5)
+
+
+    def test_stable_colors(self):
+        self.assertEqual(len(CATALOG), 20)
+        for item in CATALOG:
+            self.assertEqual(len(set(item["colors"])), 6)
+            for palette in item["colors"]:
+                self.assertRegex(palette, r'^(?:[A-F0-9]{6}:){2}[A-F0-9]{6}$')
+        s = grow(None, "2026-12-22")
+        del s["looks"]
+        grow(s, "2026-12-22")
+        for _ in range(90):
+            before = list(zip(s["fish"], s["looks"]))
+            grow(s, "2026-12-22", fast_forward=True)
+            after = list(zip(s["fish"], s["looks"]))
+            keep = before[1:] if "最古参" in s["history"][0][1] else before
+            self.assertEqual(keep, after[:len(keep)])

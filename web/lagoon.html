@@ -28,13 +28,41 @@ footer{right:calc(var(--edge) + 62px)}
 #stats{font-size:13px;letter-spacing:.045em;white-space:pre;font-weight:650}
 @media(max-width:620px){#log{top:64px;font-size:10px;padding:6px 10px}#stats{font-size:11px}p{font-size:10px}}
 @media(max-height:500px){#journal,p{display:none}}
+
+#book{padding:0 14px;font-size:13px;font-weight:600}
+#guidePanel,.browsing #log,.browsing footer,.browsing #clear{display:none}
+.browsing #guidePanel{display:flex;align-items:center;gap:12px;position:absolute;bottom:max(18px,5vh);left:50%;transform:translateX(-50%);padding:14px 16px;background:#021e36c9;border:1px solid #90edff63;backdrop-filter:blur(19px);border-radius:28px;box-shadow:0 8px 50px #00123366;text-align:center}
+#number{font-size:12px;letter-spacing:.06em;color:#acf2e7}
+#species{font-size:22px;font-weight:600;letter-spacing:.04em;margin:3px 0 12px}
+#looks,#swatches{display:flex;gap:8px;align-items:center;justify-content:center}
+#swatches button{height:24px;width:24px;min-width:0;border:1px solid #ffffff4d}
+#swatches button[aria-pressed=true]{outline:2px solid white;outline-offset:2px}
+#marks{height:32px;padding:0 12px;border:1px solid #ffffff55;font-size:12px;white-space:nowrap;margin-left:6px}
+#prev,#next{background:#d1eaff16;border:1px solid #ffffff24}
+#prev:hover,#next:hover,#marks:hover{background:#cafaff36}
+@media(max-width:510px){
+ #book{padding:0 11px}#book svg{display:none}aside{gap:5px}
+ .browsing #guidePanel{padding:15px 9px;gap:5px;width:94vw;justify-content:space-between}
+ #prev,#next{min-width:30px;width:30px;height:36px}
+ #looks,#swatches{gap:6px}
+ #swatches button{height:clamp(15px,4.7vw,23px);width:clamp(15px,4.7vw,23px)}
+ #marks{margin:0;padding:0 7px;font-size:11px}
+ #species{font-size:19px}
+}
+@media(max-height:515px){.browsing #guidePanel{padding:6px 13px;bottom:6px}
+#species{font-size:17px;display:inline;margin-left:10px}#number{display:inline}#looks{margin-top:6px}}
 </style></head><body>
 <canvas aria-label="3Dの水槽。ドラッグで見回し、クリックで餌やり、スクロールでズーム。"></canvas>
 <main><header><h1><svg viewBox="0 0 34 34"><path d="M2 18Q13 1 25 16L31 10Q29 17 31 24L25 19Q12 34 2 18Z"/><path d="M6 14Q15 15 18 24M13 10Q22 15 22 22"/><circle cx="7" cy="18" r=".6" fill="white"/></svg>Morning Reef</h1>
-<aside><button id="home" aria-label="視点を戻す" title="視点を戻す (R)"><svg viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 2 8M3 4v6h6"/><circle cx="12" cy="12" r="2"/></svg></button>
+<aside><button id="book" aria-expanded="false" aria-controls="guidePanel"><svg viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg><span id="bookLabel">図鑑</span></button><button id="home" aria-label="視点を戻す" title="視点を戻す (R)"><svg viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 2 8M3 4v6h6"/><circle cx="12" cy="12" r="2"/></svg></button>
 <button id="pause" title="一時停止・再生" aria-label="一時停止"><svg viewBox="0 0 24 24"><path id="stop" d="M8 5v14M16 5v14" stroke-width="3"/><path id="play" d="M6 4 20 12 6 20Z"/></svg></button></aside></header>
 <div id="log"><div id="stats"></div><div id="journal"></div></div>
-<footer><nav aria-label="時間帯"><button><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>朝</button><button><svg viewBox="0 0 24 24"><path d="M2 16h20M5 20h14M6 16a6 6 0 0 1 12 0M12 3v3M3 8l2 2M21 8l-2 2"/></svg>夕暮れ</button><button id="moon"><svg viewBox="0 0 24 24"><path d="M20.9 14A9 9 0 0 1 10 3.1 9 9 0 1 0 20.9 14Z"/><path d="M17 3v5m-2.5-2.5h5"/></svg>月夜</button></nav>
+<section id="guidePanel" aria-label="魚の図鑑">
+<button id="prev" aria-label="前の魚"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button>
+<div><div aria-live="polite"><div id="number"></div><div id="species"></div></div>
+<div id="looks"><div id="swatches" role="group" aria-label="配色見本"></div><button id="marks"></button></div></div>
+<button id="next" aria-label="次の魚"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button>
+</section><footer><nav aria-label="時間帯"><button><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>朝</button><button><svg viewBox="0 0 24 24"><path d="M2 16h20M5 20h14M6 16a6 6 0 0 1 12 0M12 3v3M3 8l2 2M21 8l-2 2"/></svg>夕暮れ</button><button id="moon"><svg viewBox="0 0 24 24"><path d="M20.9 14A9 9 0 0 1 10 3.1 9 9 0 1 0 20.9 14Z"/><path d="M17 3v5m-2.5-2.5h5"/></svg>月夜</button></nav>
 <p>ドラッグで視点移動<i></i>クリックで餌やり<i></i>スクロールでズーム</p></footer></main>
 <button id="clear" title="表示切替 (H)" aria-label="操作パネルの表示切替"><svg viewBox="0 0 24 24"><path d="M2 12Q12 -3 22 12 12 27 2 12Z"/><circle cx="12" cy="12" r="3.3"/></svg></button>
 <div id="ring"></div><div id="load">Morning Reef</div>

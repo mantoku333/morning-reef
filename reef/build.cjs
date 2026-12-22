@@ -6,6 +6,7 @@ const { chromium } = require('playwright-core');
 const read = p => fs.readFileSync(p,'utf8');
 const image = p => 'data:image/png;base64,' + fs.readFileSync(p).toString('base64');
 const state = JSON.parse(read('reef/state.json'));
+state.catalog = JSON.parse(read('reef/species.json'));
 const three = path.dirname(require.resolve('three'));
 const script = read('web/lagoon.js').replace('@NOI@',image('noise.png')).replace('@CAU@',image('caustic.png'));
 const bundle = '<script>/*' + read(path.join(three,'../LICENSE')) + '*/\n' +
